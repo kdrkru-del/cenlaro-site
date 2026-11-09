@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { Send, CheckCircle, AlertCircle, Loader2, Phone, User } from 'lucide-react';
 import { Dictionary, Locale } from '@/dictionaries/types';
 
@@ -50,6 +51,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     product: defaultProduct,
   });
 
+  const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [responseMsg, setResponseMsg] = useState('');
 
@@ -61,7 +63,37 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       return;
     }
 
+    if (!consent) {
+      setStatus('error');
+      setResponseMsg(lang === 'ru' ? 'Необходимо подтвердить согласие на обработку персональных данных.' : 'Consent to personal data processing is required.');
+      return;
+    }
+
     setStatus('loading');
+
+    // 1. Первичная фиксация в базе данных РФ (если настроен внешний шлюз)
+    const gwUrl = (process.env.NEXT_PUBLIC_LEAD_GATEWAY_URL && !process.env.NEXT_PUBLIC_LEAD_GATEWAY_URL.includes('localhost')) ? process.env.NEXT_PUBLIC_LEAD_GATEWAY_URL : '';
+    if (gwUrl) {
+      try {
+        const gwCtrl = new AbortController();
+        const gwTimer = setTimeout(() => gwCtrl.abort(), 2500);
+        const gwRes = await fetch(gwUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ ...formData, language: lang.toUpperCase(), timestamp: new Date().toISOString() }),
+          signal: gwCtrl.signal
+        });
+        clearTimeout(gwTimer);
+        if (gwRes.ok) {
+          setStatus('success');
+          setResponseMsg(dict.successMsg);
+          return;
+        }
+      } catch (gwErr) {
+        console.warn('Lead gateway offline, falling back to direct email...', gwErr);
+      }
+    }
+
 
     try {
       // Direct submission to corporate export desk: export@cenlaro.com
@@ -175,7 +207,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder={dict.namePlaceholder}
-                  className="w-full bg-[#180F0B] border border-[#3A2418] focus:border-[#C7A05A] pl-10 pr-4 py-3 text-sm text-white placeholder:text-stone-600 outline-none transition-colors"
+                  className="ym-disable-keys w-full bg-[#180F0B] border border-[#3A2418] focus:border-[#C7A05A] pl-10 pr-4 py-3 text-sm text-white placeholder:text-stone-600 outline-none transition-colors"
                 />
               </div>
             </div>
@@ -195,9 +227,39 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   placeholder={dict.phonePlaceholder}
-                  className="w-full bg-[#180F0B] border border-[#3A2418] focus:border-[#C7A05A] pl-10 pr-4 py-3 text-sm text-white placeholder:text-stone-600 outline-none transition-colors"
+                  className="ym-disable-keys w-full bg-[#180F0B] border border-[#3A2418] focus:border-[#C7A05A] pl-10 pr-4 py-3 text-sm text-white placeholder:text-stone-600 outline-none transition-colors"
                 />
               </div>
+            </div>
+
+                        {/* Mandatory Consent Checkbox */}
+            <div className="flex items-start gap-3 text-left pt-1">
+              <input
+                type="checkbox"
+                id="quote-consent"
+                required
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                className="mt-1 w-4 h-4 rounded border-[#3A2418] bg-[#180F0B] text-[#C7A05A] focus:ring-[#C7A05A] cursor-pointer flex-shrink-0"
+              />
+              <label htmlFor="quote-consent" className="text-[11px] text-stone-400 leading-tight cursor-pointer select-none">
+                {lang === 'ru' ? (
+                  <>
+                    Даю согласие на обработку персональных данных <span className="text-[#C7A05A]">VIET BRIDGE TRADING IMPORT EXPORT CO. LTD</span>. С{' '}
+                    <Link href={`/${lang}/privacy`} target="_blank" className="text-[#C7A05A] underline hover:text-white">
+                      Политикой конфиденциальности
+                    </Link>{' '}
+                    ознакомлен.
+                  </>
+                ) : (
+                  <>
+                    I agree to the processing of personal data by <span className="text-[#C7A05A]">VIET BRIDGE TRADING IMPORT EXPORT CO. LTD</span> under the{' '}
+                    <Link href={`/${lang}/privacy`} target="_blank" className="text-[#C7A05A] underline hover:text-white">
+                      Privacy Policy
+                    </Link>.
+                  </>
+                )}
+              </label>
             </div>
 
             {/* Submit Button */}

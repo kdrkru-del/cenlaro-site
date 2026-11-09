@@ -4,6 +4,7 @@ import { Locale } from '@/dictionaries/types';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileStickyCta } from '@/components/layout/MobileStickyCta';
+import { CookieBanner } from '@/components/ui/CookieBanner';
 
 export function generateStaticParams() {
   return [
@@ -35,6 +36,7 @@ export default async function LangLayout({
       <main className="flex-1">{children}</main>
       <Footer lang={validLang} dict={dict.footer} />
       <MobileStickyCta lang={validLang} dict={dict.nav} />
+      <CookieBanner lang={validLang} />
     </>
   );
 }

@@ -232,7 +232,13 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Bottom copyright row */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-stone-500 gap-4">
-          <p>© {new Date().getFullYear()} {dict.commercialBrand} • {dict.rightsReserved}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p>© {new Date().getFullYear()} {dict.commercialBrand} • {dict.rightsReserved}</p>
+            <span>•</span>
+            <Link href={`/${lang}/privacy`} className="text-[#C7A05A] hover:underline">
+              {lang === 'ru' ? 'Политика конфиденциальности' : 'Privacy Policy'}
+            </Link>
+          </div>
           <div className="flex items-center gap-4 text-[10px] font-mono text-stone-500">
             <span>Cat Lai Port (HCMC)</span>
             <span>•</span>
