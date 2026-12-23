@@ -10,7 +10,8 @@ import { Check, Box } from 'lucide-react';
 import { getDictionary } from '@/dictionaries/getDictionary';
 import { Locale } from '@/dictionaries/types';
 import { getProductTranslation } from '@/data/productTranslations';
-import { getBrandedCoffee } from '@/data/brandedCoffee';
+import { getBrandedCoffee, getBrandedVariants } from '@/data/brandedCoffee';
+import { CATEGORY_LABELS, COUNTRY, localizeSpec } from '@/data/specTranslations';
 
 interface ProductPageProps {
   params: Promise<{ lang: string; slug: string }>;
@@ -80,10 +81,12 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
   const fullName = branded ? `${branded.line} — ${displayName}` : displayName;
   const displayShortName = branded?.line || trans?.name?.split('•')[0]?.trim() || product.shortName;
   const displayDesc = trans?.description || product.description;
-  const displayOrigin = trans?.origin || product.origin;
-  const displayCategory = trans?.category || product.category;
+  const displayOrigin = trans?.origin || COUNTRY[validLang];
+  const displayCategory = trans?.category || CATEGORY_LABELS[validLang][product.category];
   const displayNotes = trans?.flavorNotes || product.flavorNotes;
   const displayProfile = trans?.profile || product.profile;
+
+  const suitableFor = trans?.suitableFor || product.suitableFor || [];
 
   const isBlend = product.coffeeType === 'Blend';
   const ratioLabel = isBlend ? `${product.arabica} / ${product.robusta}` : undefined;
@@ -153,8 +156,8 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                 />
 
                 <div className="mt-4 flex items-center justify-between text-[11px] text-stone-500 px-1 font-mono">
-                  <span>LOT REF: #{product.id.replace(/^cenlaro-/, '').toUpperCase()}</span>
-                  <span>ORIGIN: {displayOrigin.toUpperCase()}</span>
+                  <span>{validLang === 'ru' ? 'ЛОТ' : validLang === 'vi' ? 'LÔ' : 'LOT'}: #{product.id.replace(/^cenlaro-/, '').toUpperCase()}</span>
+                  <span>{displayOrigin.toUpperCase()}</span>
                 </div>
               </div>
             </div>
@@ -168,7 +171,7 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                   </span>
                   <span className="text-stone-300">•</span>
                   <span className="text-xs tracking-wider text-stone-500">
-                    {product.region}
+                    {trans?.region || product.region}
                   </span>
                 </div>
 
@@ -183,9 +186,27 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                   )}
                 </h1>
 
+                {/* Whole bean / ground switch: each variant has its own page */}
+                {branded && (
+                  <nav aria-label={branded.line} className="inline-flex max-w-full border border-[#3A2418]/20 mb-5">
+                    {getBrandedVariants(slug, validLang).map((v) => (
+                      <Link
+                        key={v.slug}
+                        href={`/${validLang}/coffee/${v.slug}`}
+                        aria-current={v.slug === slug ? 'page' : undefined}
+                        className={`px-5 py-2.5 text-xs font-semibold transition-colors ${
+                          v.slug === slug ? 'bg-[#20150F] text-[#F4EFE7]' : 'bg-white text-[#3A2418] hover:bg-[#F4EFE7]'
+                        }`}
+                      >
+                        {v.label}
+                      </Link>
+                    ))}
+                  </nav>
+                )}
+
                 {/* Blend Ratio Banner if applicable */}
                 {isBlend && (
-                  <div className="inline-flex items-center gap-4 bg-[#F4EFE7] border border-[#3A2418]/15 px-4 py-2 rounded mb-5">
+                  <div className="flex items-center gap-4 bg-[#F4EFE7] border border-[#3A2418]/15 px-4 py-2 rounded mb-5 w-fit max-w-full">
                     <span className="font-serif text-lg text-[#20150F] font-semibold">
                       {product.arabica} / {product.robusta}
                     </span>
@@ -271,13 +292,13 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
               </div>
 
               {/* Recommended Preparation */}
-              {product.suitableFor && product.suitableFor.length > 0 && (
+              {suitableFor.length > 0 && (
                 <div className="mt-6 pt-6 border-t border-[#3A2418]/10">
                   <span className="text-[10px] uppercase tracking-widest text-stone-400 font-semibold block mb-3">
                     {dict.productDetail.suitableForTitle}
                   </span>
                   <div className="flex flex-wrap gap-2">
-                    {product.suitableFor.map((method) => (
+                    {suitableFor.map((method) => (
                       <span
                         key={method}
                         className="px-2.5 py-1 bg-[#F4EFE7] border border-[#3A2418]/10 text-[#3A2418] text-[11px] font-medium"
@@ -303,30 +324,30 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                 </div>
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.region}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.region}</span>
+                  <span className="font-medium text-[#20150F] text-right">{trans?.region || product.region}</span>
                 </div>
                 {product.processing && (
                   <div className="py-2.5 flex items-center justify-between gap-4">
                     <span className="text-stone-500">{dict.productDetail.processing}</span>
-                    <span className="font-medium text-[#20150F] text-right">{product.processing}</span>
+                    <span className="font-medium text-[#20150F] text-right">{trans?.processing || product.processing}</span>
                   </div>
                 )}
                 {product.screen && (
                   <div className="py-2.5 flex items-center justify-between gap-4">
                     <span className="text-stone-500">{dict.productDetail.screen}</span>
-                    <span className="font-medium text-[#20150F] text-right">{product.screen}</span>
+                    <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.screen, validLang)}</span>
                   </div>
                 )}
                 {product.moisture && (
                   <div className="py-2.5 flex items-center justify-between gap-4">
                     <span className="text-stone-500">{dict.productDetail.moisture}</span>
-                    <span className="font-medium text-[#20150F] text-right">{product.moisture}</span>
+                    <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.moisture, validLang)}</span>
                   </div>
                 )}
                 {product.crop && (
                   <div className="py-2.5 flex items-center justify-between gap-4">
                     <span className="text-stone-500">{dict.productDetail.crop}</span>
-                    <span className="font-medium text-[#20150F] text-right">{product.crop}</span>
+                    <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.crop, validLang)}</span>
                   </div>
                 )}
                 <div className="py-2.5 flex items-center justify-between gap-4">
@@ -340,18 +361,18 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                 </div>
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.moq}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.MOQ}</span>
+                  <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.MOQ, validLang)}</span>
                 </div>
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{validLang === 'ru' ? 'Доступность к опту' : validLang === 'vi' ? 'Khả năng cung ứng' : 'Wholesale Availability'}</span>
-                  <span className="font-medium text-[#44523B] flex items-center gap-1 text-right flex-shrink-0">
-                    <Check className="w-3.5 h-3.5" /> {validLang === 'ru' ? 'В наличии под контейнер / паллеты' : validLang === 'vi' ? 'Sẵn sàng giao container / pallet' : 'Available for Container/Pallet'}
+                  <span className="font-medium text-[#44523B] flex items-center gap-1 text-right">
+                    <Check className="w-3.5 h-3.5 flex-shrink-0" /> {validLang === 'ru' ? 'В наличии под контейнер / паллеты' : validLang === 'vi' ? 'Sẵn sàng giao container / pallet' : 'Available for Container/Pallet'}
                   </span>
                 </div>
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{validLang === 'ru' ? 'Контрактное производство СТМ' : validLang === 'vi' ? 'Sản xuất OEM thương hiệu riêng' : 'Private Label / OEM'}</span>
-                  <span className="font-medium text-[#C7A05A] flex items-center gap-1 text-right flex-shrink-0">
-                    <Check className="w-3.5 h-3.5" /> {validLang === 'ru' ? 'Поддерживается в брендированной упаковке' : validLang === 'vi' ? 'Hỗ trợ bao bì riêng' : 'Supported with Custom Packaging'}
+                  <span className="font-medium text-[#C7A05A] flex items-center gap-1 text-right">
+                    <Check className="w-3.5 h-3.5 flex-shrink-0" /> {validLang === 'ru' ? 'Поддерживается в брендированной упаковке' : validLang === 'vi' ? 'Hỗ trợ bao bì riêng' : 'Supported with Custom Packaging'}
                   </span>
                 </div>
               </div>
@@ -368,7 +389,7 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                       className="p-2.5 bg-[#FAF7F2] border border-[#3A2418]/10 text-xs text-stone-700 flex items-center gap-2"
                     >
                       <Box className="w-3.5 h-3.5 text-[#C7A05A]" />
-                      <span>{pack}</span>
+                      <span>{localizeSpec(pack, validLang)}</span>
                     </div>
                   ))}
                 </div>

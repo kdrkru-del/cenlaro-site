@@ -13,21 +13,21 @@ export default function PrivacyPage() {
       <div className="max-w-4xl mx-auto bg-white p-8 sm:p-12 border border-[#E8DFD1] shadow-sm rounded-sm">
         <div className="mb-8 pb-6 border-b border-[#E8DFD1]">
           <Link href={`/${lang}`} className="text-xs uppercase tracking-widest text-[#98733C] hover:underline font-semibold">
-            ← {lang === 'ru' ? 'На главную' : 'Back to Home'}
+            ← {lang === 'ru' ? 'На главную' : lang === 'vi' ? 'Về trang chủ' : 'Back to Home'}
           </Link>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#20150F] mt-4 font-light">
-            {lang === 'ru' ? 'Политика конфиденциальности и защиты персональных данных' : 'Privacy Policy & Data Protection'}
+          <h1 className="font-serif text-2xl sm:text-4xl text-[#20150F] mt-4 font-light">
+            {lang === 'ru' ? 'Политика конфиденциальности и защиты персональных данных' : lang === 'vi' ? 'Chính sách bảo mật và bảo vệ dữ liệu cá nhân' : 'Privacy Policy & Data Protection'}
           </h1>
           <p className="text-xs text-stone-500 mt-2 font-mono">
-            {lang === 'ru' ? 'Редакция от 8 ноября 2026 года' : 'Effective date: November 8, 2026'}
+            {lang === 'ru' ? 'Редакция от 8 ноября 2026 года' : lang === 'vi' ? 'Có hiệu lực từ ngày 8 tháng 11 năm 2026' : 'Effective date: November 8, 2026'}
           </p>
         </div>
 
         <div className="bg-[#F4EFE7] p-6 border-l-4 border-[#C7A05A] text-xs leading-relaxed space-y-1 mb-8">
           <div className="font-bold text-[#20150F]">VIET BRIDGE TRADING IMPORT EXPORT COMPANY LIMITED</div>
-          <div>Mã số thuế / Tax Code: <strong>0319519047</strong></div>
-          <div>Commercial Brand: <strong>CENLARO SELECTED ORIGINS</strong> (cenlaro.com)</div>
-          <div>Registered address: 2/11 Ba Diem 4D Street, Tien Lan 3 Hamlet, Ba Diem Commune, Ho Chi Minh City, Vietnam</div>
+          <div>{lang === 'ru' ? 'ИНН / Tax Code:' : lang === 'vi' ? 'Mã số thuế:' : 'Tax Code:'} <strong>0319519047</strong></div>
+          <div>{lang === 'ru' ? 'Торговая марка:' : lang === 'vi' ? 'Thương hiệu:' : 'Commercial Brand:'} <strong>CENLARO SELECTED ORIGINS</strong> (cenlaro.com)</div>
+          <div>{lang === 'ru' ? 'Юридический адрес:' : lang === 'vi' ? 'Địa chỉ đăng ký:' : 'Registered address:'} 2/11 Ba Diem 4D Street, Tien Lan 3 Hamlet, Ba Diem Commune, Ho Chi Minh City, Vietnam</div>
           <div>Email: <a href="mailto:export@cenlaro.com" className="text-[#98733C] underline">export@cenlaro.com</a></div>
         </div>
 
@@ -69,6 +69,31 @@ export default function PrivacyPage() {
               <h2 className="font-serif text-xl text-[#20150F] font-semibold mb-2">5. Права субъекта</h2>
               <p>
                 Субъект вправе в любой момент направить запрос на уточнение, блокирование или уничтожение своих данных, а также отозвать согласие по адресу электронной почты <code>export@cenlaro.com</code>.
+              </p>
+            </section>
+          </div>
+        ) : lang === 'vi' ? (
+          <div className="space-y-6 text-sm leading-relaxed text-stone-700">
+            <section>
+              <h2 className="font-serif text-xl text-[#20150F] font-semibold mb-2">1. Thông tin chung</h2>
+              <p>
+                Chính sách này quy định cách VIET BRIDGE TRADING IMPORT EXPORT CO. LTD thu thập, xử lý và bảo vệ dữ liệu cá nhân do khách hàng doanh nghiệp, xưởng rang và nhà phân phối cung cấp qua <code>cenlaro.com</code>.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-xl text-[#20150F] font-semibold mb-2">2. Mục đích xử lý</h2>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>Xử lý yêu cầu báo giá, tính giá và yêu cầu gửi mẫu cà phê;</li>
+                <li>Đàm phán và thực hiện hợp đồng cung ứng xuất khẩu quốc tế (FCL/LCL, Incoterms);</li>
+                <li>Liên hệ trực tiếp về tình trạng lô hàng và thông tin vụ mùa.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 className="font-serif text-xl text-[#20150F] font-semibold mb-2">3. Liên hệ và quyền của bạn</h2>
+              <p>
+                Để yêu cầu xóa dữ liệu hoặc thực hiện các quyền về dữ liệu cá nhân theo pháp luật hiện hành và Nghị định 13/2023/NĐ-CP của Việt Nam, vui lòng liên hệ <code>export@cenlaro.com</code>.
               </p>
             </section>
           </div>

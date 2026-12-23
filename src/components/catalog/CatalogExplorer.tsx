@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { Product } from '@/types/product';
 import { ProductCard } from '@/components/catalog/ProductCard';
+import { groupByLine } from '@/data/brandedCoffee';
 import { Filter, X, RotateCcw } from 'lucide-react';
 import { Dictionary, Locale } from '@/dictionaries/types';
 
@@ -103,6 +104,9 @@ export const CatalogExplorer: React.FC<CatalogExplorerProps> = ({
     });
   }, [initialProducts, selectedType, selectedFormat, selectedRoast, selectedBlend, selectedOrigin]);
 
+  // Variants of one branded coffee share a card
+  const cards = useMemo(() => groupByLine(filteredProducts), [filteredProducts]);
+
   // Translation helpers
   const getTypeLabel = (t: string) => dict?.types?.[t] || t;
   const getFormatLabel = (f: string) => dict?.formats?.[f] || f;
@@ -134,7 +138,7 @@ export const CatalogExplorer: React.FC<CatalogExplorerProps> = ({
         </button>
 
         <span className="text-xs text-stone-500 font-serif">
-          {filteredProducts.length} {lang === 'ru' ? 'лотов' : lang === 'vi' ? 'sản phẩm' : 'Lots'}
+          {cards.length} {lang === 'ru' ? 'лотов' : lang === 'vi' ? 'sản phẩm' : 'Lots'}
         </span>
       </div>
 
@@ -312,12 +316,12 @@ export const CatalogExplorer: React.FC<CatalogExplorerProps> = ({
             </div>
 
             <span className="text-stone-500 font-serif">
-              {lang === 'ru' ? `Найдено позиций: ${filteredProducts.length}` : lang === 'vi' ? `${filteredProducts.length} sản phẩm` : `${filteredProducts.length} Products Found`}
+              {lang === 'ru' ? `Найдено позиций: ${cards.length}` : lang === 'vi' ? `${cards.length} sản phẩm` : `${cards.length} Products Found`}
             </span>
           </div>
 
           {/* Catalog Cards Grid */}
-          {filteredProducts.length === 0 ? (
+          {cards.length === 0 ? (
             <div className="py-20 text-center bg-white border border-[#3A2418]/10 p-8">
               <h3 className="font-serif text-xl text-[#20150F] mb-2">{noProductsMsg}</h3>
               <p className="text-xs text-stone-500 max-w-sm mx-auto mb-6">
@@ -336,8 +340,8 @@ export const CatalogExplorer: React.FC<CatalogExplorerProps> = ({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} lang={lang} dict={dict} />
+              {cards.map((group) => (
+                <ProductCard key={group.map((p) => p.slug).join('+')} product={group} lang={lang} dict={dict} />
               ))}
             </div>
           )}
@@ -439,7 +443,7 @@ export const CatalogExplorer: React.FC<CatalogExplorerProps> = ({
                 onClick={() => setIsMobileDrawerOpen(false)}
                 className="flex-1 py-3 text-xs uppercase tracking-widest bg-[#20150F] text-[#C7A05A] font-semibold"
               >
-                {lang === 'ru' ? `Показать (${filteredProducts.length})` : lang === 'vi' ? `Xem (${filteredProducts.length})` : `Show (${filteredProducts.length})`}
+                {lang === 'ru' ? `Показать (${cards.length})` : lang === 'vi' ? `Xem (${cards.length})` : `Show (${cards.length})`}
               </button>
             </div>
           </div>

@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Product } from '@/types/product';
 import { RoastIndicator } from '@/components/product/RoastIndicator';
@@ -6,33 +8,33 @@ import { CoffeePlaceholder } from '@/components/product/CoffeePlaceholder';
 import { Dictionary, Locale } from '@/dictionaries/types';
 import { getProductTranslation } from '@/data/productTranslations';
 import { getBrandedCoffee } from '@/data/brandedCoffee';
+import { CATEGORY_LABELS, COUNTRY, localizeSpec } from '@/data/specTranslations';
 
 interface ProductCardProps {
-  product: Product;
+  /** One product, or several variants of one branded coffee (whole bean / honey / ground) */
+  product: Product | Product[];
   lang?: Locale;
   dict?: Dictionary['catalog'];
 }
 
-const CATEGORY_LABELS: Record<Locale, Record<string, string>> = {
-  ru: { 'Green Coffee': 'Зелёный кофе', 'Roasted Coffee': 'Жареный кофе', 'Signature Blends': 'Фирменные бленды', 'Ground Coffee': 'Молотый кофе' },
-  en: { 'Green Coffee': 'Green Coffee', 'Roasted Coffee': 'Roasted Coffee', 'Signature Blends': 'Signature Blends', 'Ground Coffee': 'Ground Coffee' },
-  vi: { 'Green Coffee': 'Cà phê nhân xanh', 'Roasted Coffee': 'Cà phê rang', 'Signature Blends': 'Dòng Blend đặc trưng', 'Ground Coffee': 'Cà phê xay sẵn' },
-};
-
 export const ProductCard: React.FC<ProductCardProps> = ({
-  product,
+  product: productOrVariants,
   lang = 'ru',
   dict,
 }) => {
+  const variants = Array.isArray(productOrVariants) ? productOrVariants : [productOrVariants];
+  const [selected, setSelected] = useState(0);
+  const product = variants[selected] ?? variants[0];
   const isGreen = product.category === 'Green Coffee';
   const detailHref = isGreen ? `/${lang}/green-coffee/${product.slug}` : `/${lang}/coffee/${product.slug}`;
-  const quoteHref = `/${lang}/coffee?product=${product.slug}#quote-section`;
+  // The product page form is prefilled with this coffee, so the request says what the client wants
+  const quoteHref = `${detailHref}#quote-section`;
 
   const trans = getProductTranslation(product.slug, lang);
   const displayName = trans?.name || product.name;
   const branded = getBrandedCoffee(product.slug, lang);
   // All lots are Vietnamese: always show the localized country name, never the raw English data value
-  const displayOrigin = trans?.origin || (lang === 'ru' ? 'Вьетнам' : lang === 'vi' ? 'Việt Nam' : 'Vietnam');
+  const displayOrigin = trans?.origin || COUNTRY[lang];
   const displayCategory = trans?.category || CATEGORY_LABELS[lang][product.category] || product.category;
   const displayNotes = trans?.flavorNotes || product.flavorNotes;
 
@@ -87,6 +89,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </h3>
 
+        {/* Whole bean / ground switch of a branded coffee */}
+        {branded && variants.length > 1 && (
+          <div role="group" aria-label={branded.line} className="mt-3 flex border border-[#3A2418]/20">
+            {variants.map((v, i) => (
+              <button
+                key={v.slug}
+                type="button"
+                aria-pressed={i === selected}
+                onClick={() => setSelected(i)}
+                className={`flex-1 min-h-10 px-1 text-[11px] font-semibold leading-tight cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#98733C] ${
+                  i === selected ? 'bg-[#20150F] text-[#F4EFE7]' : 'bg-white text-[#3A2418] hover:bg-[#F4EFE7]'
+                }`}
+              >
+                {getBrandedCoffee(v.slug, lang)?.variantLabel}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Subtle Characteristic Badge or Ratio */}
         <div className="mt-2 min-h-[1.5rem] flex items-center">
           {product.coffeeType === 'Blend' ? (
@@ -97,7 +118,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
             <RoastIndicator roast={product.roast} lang={lang} />
           ) : (
             <span className="text-[11px] text-stone-500 font-mono">
-              {product.coffeeType} • {product.format}
+              {localizeSpec(product.coffeeType, lang)} • {localizeSpec(product.format, lang)}
             </span>
           )}
         </div>

@@ -57,14 +57,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-50 bg-[#20150F]/95 backdrop-blur-md border-b border-[#3A2418] text-[#F4EFE7]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="max-w-7xl 2xl:max-w-[1480px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-6 2xl:gap-8">
         {/* Brand Logo - CENLARO proportions strictly maintained */}
-        <Link href={`/${lang}`} className="flex items-center group">
+        <Link href={`/${lang}`} className="flex items-center group flex-shrink-0">
           <CenlaroLogo theme="dark" variant="horizontal" />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden xl:flex items-center gap-4 2xl:gap-7 text-[11px] tracking-[0.12em] 2xl:tracking-[0.2em] uppercase font-medium whitespace-nowrap">
+        <nav className="hidden xl:flex items-center gap-4 2xl:gap-7 text-[11px] tracking-[0.06em] 2xl:tracking-[0.14em] uppercase font-medium whitespace-nowrap">
           <Link
             href={`/${lang}/coffee`}
             className="text-stone-300 hover:text-[#C7A05A] transition-colors py-1"
@@ -125,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <Link
             href={`/${lang}/coffee#quote-section`}
-            className="px-5 py-2.5 bg-[#C7A05A] hover:bg-[#98733C] text-[#20150F] text-[10px] tracking-[0.2em] uppercase font-semibold transition-all duration-300 shadow"
+            className="px-4 2xl:px-5 py-2.5 bg-[#C7A05A] hover:bg-[#98733C] text-[#20150F] text-[10px] tracking-[0.12em] 2xl:tracking-[0.2em] uppercase font-semibold transition-all duration-300 shadow"
           >
             {dict.requestQuote}
           </Link>

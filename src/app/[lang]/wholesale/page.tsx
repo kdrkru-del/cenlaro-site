@@ -102,7 +102,7 @@ export default async function LocalizedWholesalePage({ params }: PageProps) {
               >
                 <div>
                   <span className="text-[10px] font-mono text-[#98733C] uppercase tracking-widest block mb-1">
-                    Standard Tier
+                    {validLang === 'ru' ? 'Объём' : validLang === 'vi' ? 'Sản lượng' : 'Volume'}
                   </span>
                   <h3 className="font-serif text-xl text-[#20150F] font-semibold mb-3">
                     {t.tier}

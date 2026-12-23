@@ -268,7 +268,7 @@ export const LandingPrices: React.FC<{ t: LandingDictionary['prices']; lang: Loc
                 {(row.vn !== null || row.usd !== null) && <span className="block text-[11px] text-stone-500">{t.perKg}</span>}
               </div>
               <Link
-                href={`/${lang}/coffee?product=${row.slug}#quote-section`}
+                href={`${href}#quote-section`}
                 className="col-span-2 sm:col-span-1 text-center px-5 py-2.5 bg-[#20150F] hover:bg-[#3A2418] text-[#F4EFE7] text-[11px] uppercase tracking-widest font-semibold transition-all"
               >
                 {t.quoteBtn}

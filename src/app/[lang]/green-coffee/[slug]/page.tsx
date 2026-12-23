@@ -8,6 +8,7 @@ import { QuoteForm } from '@/components/forms/QuoteForm';
 import { getDictionary } from '@/dictionaries/getDictionary';
 import { Locale } from '@/dictionaries/types';
 import { getProductTranslation } from '@/data/productTranslations';
+import { COUNTRY, localizeSpec } from '@/data/specTranslations';
 
 interface GreenProductPageProps {
   params: Promise<{ lang: string; slug: string }>;
@@ -71,7 +72,7 @@ export default async function LocalizedGreenProductDetailPage({ params }: GreenP
   const displayName = trans?.name || product.name;
   const displayShortName = trans?.name?.split('•')[0]?.trim() || product.shortName;
   const displayDesc = trans?.description || product.description;
-  const displayOrigin = trans?.origin || product.origin;
+  const displayOrigin = trans?.origin || COUNTRY[validLang];
   const displayNotes = trans?.flavorNotes || product.flavorNotes;
 
   return (
@@ -104,8 +105,8 @@ export default async function LocalizedGreenProductDetailPage({ params }: GreenP
               />
 
               <div className="mt-4 flex items-center justify-between text-[11px] text-stone-500 px-1 font-mono">
-                <span>SPECIES: {product.coffeeType.toUpperCase()}</span>
-                <span>ORIGIN: {displayOrigin.toUpperCase()}</span>
+                <span>{localizeSpec(product.coffeeType, validLang).toUpperCase()}</span>
+                <span>{displayOrigin.toUpperCase()}</span>
               </div>
             </div>
           </div>
@@ -119,7 +120,7 @@ export default async function LocalizedGreenProductDetailPage({ params }: GreenP
                 </span>
                 <span className="text-stone-300">•</span>
                 <span className="text-xs tracking-wider text-stone-500 font-mono">
-                  {product.screen || product.grade}
+                  {localizeSpec(product.screen || product.grade || '', validLang)}
                 </span>
               </div>
 
@@ -128,9 +129,9 @@ export default async function LocalizedGreenProductDetailPage({ params }: GreenP
               </h1>
 
               <div className="inline-flex items-center gap-3 bg-[#44523B]/10 border border-[#44523B]/20 px-3.5 py-1.5 rounded mb-5 text-xs text-[#44523B] font-medium font-mono">
-                <span>MOQ: {product.MOQ}</span>
+                <span>{dict.productDetail.moq}: {localizeSpec(product.MOQ, validLang)}</span>
                 <span>•</span>
-                <span>{dict.productDetail.moisture}: {product.moisture}</span>
+                <span>{dict.productDetail.moisture}: {localizeSpec(product.moisture || '', validLang)}</span>
               </div>
 
               <p className="text-sm sm:text-base text-stone-600 font-light leading-relaxed mb-6">
@@ -195,41 +196,41 @@ export default async function LocalizedGreenProductDetailPage({ params }: GreenP
               </div>
               <div className="py-2.5 flex items-center justify-between gap-4">
                 <span className="text-stone-500">{dict.productDetail.region}</span>
-                <span className="font-medium text-[#20150F] text-right">{product.region}</span>
+                <span className="font-medium text-[#20150F] text-right">{trans?.region || product.region}</span>
               </div>
               {product.screen && (
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.screen}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.screen}</span>
+                  <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.screen, validLang)}</span>
                 </div>
               )}
               {product.grade && (
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.grade}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.grade}</span>
+                  <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.grade, validLang)}</span>
                 </div>
               )}
               {product.moisture && (
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.moisture}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.moisture}</span>
+                  <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.moisture, validLang)}</span>
                 </div>
               )}
               {product.processing && (
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.processing}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.processing}</span>
+                  <span className="font-medium text-[#20150F] text-right">{trans?.processing || product.processing}</span>
                 </div>
               )}
               {product.crop && (
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.crop}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.crop}</span>
+                  <span className="font-medium text-[#20150F] text-right">{localizeSpec(product.crop, validLang)}</span>
                 </div>
               )}
               <div className="py-2.5 flex items-center justify-between gap-4">
                 <span className="text-stone-500">{dict.productDetail.packaging}</span>
-                <span className="font-medium text-[#20150F] text-right">{product.packaging.join(' / ')}</span>
+                <span className="font-medium text-[#20150F] text-right">{product.packaging.map((p) => localizeSpec(p, validLang)).join(' / ')}</span>
               </div>
             </div>
           </div>

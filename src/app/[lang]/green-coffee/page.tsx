@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { getProductsByCategory } from '@/data/products';
 import { ProductCard } from '@/components/catalog/ProductCard';
+import { localizeSpec } from '@/data/specTranslations';
 import { QuoteForm } from '@/components/forms/QuoteForm';
 import { ShieldCheck, Anchor, Award, Layers } from 'lucide-react';
 import { getDictionary } from '@/dictionaries/getDictionary';
@@ -60,25 +61,25 @@ export default async function LocalizedGreenCoffeePage({ params }: PageProps) {
                 <span className="text-[10px] text-[#C7A05A] uppercase tracking-widest block font-semibold">
                   {validLang === 'ru' ? 'Минимальная партия' : validLang === 'vi' ? 'MOQ tiêu chuẩn' : 'Standard MOQ'}
                 </span>
-                <span className="text-white font-medium">1 x 20ft FCL (~19.2 MT)</span>
+                <span className="text-white font-medium">{localizeSpec('1 x 20ft FCL (~19.2 MT)', validLang)}</span>
               </div>
               <div>
                 <span className="text-[10px] text-[#C7A05A] uppercase tracking-widest block font-semibold">
                   {validLang === 'ru' ? 'Влажность зерна' : validLang === 'vi' ? 'Độ ẩm tối đa' : 'Moisture Control'}
                 </span>
-                <span className="text-white font-medium">Max 12.5%</span>
+                <span className="text-white font-medium">{localizeSpec('Max 12.5%', validLang)}</span>
               </div>
               <div>
                 <span className="text-[10px] text-[#C7A05A] uppercase tracking-widest block font-semibold">
                   {validLang === 'ru' ? 'Фасовка экспорта' : validLang === 'vi' ? 'Bao bì xuất khẩu' : 'Export Packaging'}
                 </span>
-                <span className="text-white font-medium">60kg Jute / GrainPro</span>
+                <span className="text-white font-medium">{localizeSpec('60kg Jute / GrainPro', validLang)}</span>
               </div>
               <div>
                 <span className="text-[10px] text-[#C7A05A] uppercase tracking-widest block font-semibold">
                   {validLang === 'ru' ? 'Базис поставки' : validLang === 'vi' ? 'Điều kiện giao hàng' : 'Incoterms'}
                 </span>
-                <span className="text-white font-medium">FOB HCMC / CIF Global</span>
+                <span className="text-white font-medium">{localizeSpec('FOB HCMC / CIF Global', validLang)}</span>
               </div>
             </div>
           </div>

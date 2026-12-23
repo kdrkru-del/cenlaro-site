@@ -171,7 +171,7 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Legal Entity Name & Brand */}
             <div className="space-y-1.5 bg-[#20150F]/70 p-4 border border-[#3A2418]/80">
-              <span className="text-[10px] uppercase tracking-wider text-stone-500 block">Legal Entity</span>
+              <span className="text-[10px] uppercase tracking-wider text-stone-500 block">{lang === 'ru' ? 'Юридическое лицо' : lang === 'vi' ? 'Pháp nhân' : 'Legal Entity'}</span>
               <p className="text-white font-medium text-xs tracking-wide">
                 {dict.companyName}
               </p>
@@ -236,15 +236,15 @@ export const Footer: React.FC<FooterProps> = ({
             <p>© {new Date().getFullYear()} {dict.commercialBrand} • {dict.rightsReserved}</p>
             <span>•</span>
             <Link href={`/${lang}/privacy`} className="text-[#C7A05A] hover:underline">
-              {lang === 'ru' ? 'Политика конфиденциальности' : 'Privacy Policy'}
+              {lang === 'ru' ? 'Политика конфиденциальности' : lang === 'vi' ? 'Chính sách bảo mật' : 'Privacy Policy'}
             </Link>
           </div>
           <div className="flex items-center gap-4 text-[10px] font-mono text-stone-500">
-            <span>Cat Lai Port (HCMC)</span>
+            <span>{lang === 'ru' ? 'Порт Кэт Лай (Хошимин)' : lang === 'vi' ? 'Cảng Cát Lái (TP.HCM)' : 'Cat Lai Port (HCMC)'}</span>
             <span>•</span>
-            <span>Cau Dat (Da Lat)</span>
+            <span>{lang === 'ru' ? 'Кау Дат (Далат)' : lang === 'vi' ? 'Cầu Đất (Đà Lạt)' : 'Cau Dat (Da Lat)'}</span>
             <span>•</span>
-            <span>Buon Ma Thuot (Dak Lak)</span>
+            <span>{lang === 'ru' ? 'Буонметхуот (Дак Лак)' : lang === 'vi' ? 'Buôn Ma Thuột (Đắk Lắk)' : 'Buon Ma Thuot (Dak Lak)'}</span>
           </div>
         </div>
       </div>
