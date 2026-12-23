@@ -10,6 +10,7 @@ import { Check, Box } from 'lucide-react';
 import { getDictionary } from '@/dictionaries/getDictionary';
 import { Locale } from '@/dictionaries/types';
 import { getProductTranslation } from '@/data/productTranslations';
+import { getBrandedCoffee } from '@/data/brandedCoffee';
 
 interface ProductPageProps {
   params: Promise<{ lang: string; slug: string }>;
@@ -42,7 +43,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   }
 
   const trans = getProductTranslation(slug, validLang);
-  const title = trans?.name || product.name;
+  const branded = getBrandedCoffee(slug, validLang);
+  const title = branded ? `${branded.line} — ${trans?.name || product.name}` : trans?.name || product.name;
   const desc = trans?.shortDescription || product.shortDescription;
 
   return {
@@ -74,7 +76,9 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
 
   const trans = getProductTranslation(slug, validLang);
   const displayName = trans?.name || product.name;
-  const displayShortName = trans?.name?.split('•')[0]?.trim() || product.shortName;
+  const branded = getBrandedCoffee(slug, validLang);
+  const fullName = branded ? `${branded.line} — ${displayName}` : displayName;
+  const displayShortName = branded?.line || trans?.name?.split('•')[0]?.trim() || product.shortName;
   const displayDesc = trans?.description || product.description;
   const displayOrigin = trans?.origin || product.origin;
   const displayCategory = trans?.category || product.category;
@@ -88,7 +92,7 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: displayName,
+    name: fullName,
     description: displayDesc,
     brand: {
       '@type': 'Brand',
@@ -140,9 +144,10 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
             <div className="lg:col-span-5 flex flex-col justify-center">
               <div className="sticky top-28">
                 <ProductGallery
-                  name={displayShortName}
+                  name={fullName}
                   category={displayCategory}
-                  images={product.images}
+                  images={branded ? [branded.image, ...product.images] : product.images}
+                  square={!!branded}
                   ratio={ratioLabel}
                   roast={product.roast !== 'Unroasted' ? product.roast : undefined}
                 />
@@ -168,7 +173,14 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                 </div>
 
                 <h1 className="font-serif text-3xl sm:text-4xl text-[#20150F] font-normal tracking-tight leading-snug mb-4">
-                  {displayName}
+                  {branded ? (
+                    <>
+                      <span className="block">{branded.line}</span>
+                      <span className="mt-2 block font-sans text-sm font-medium tracking-wide text-stone-500">{displayName}</span>
+                    </>
+                  ) : (
+                    displayName
+                  )}
                 </h1>
 
                 {/* Blend Ratio Banner if applicable */}
@@ -378,7 +390,7 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
             dict={dict.quoteForm}
             lang={validLang}
             initialProductSlug={product.slug}
-            initialProductName={displayName}
+            initialProductName={fullName}
           />
         </section>
       </div>

@@ -1,8 +1,7 @@
 import { Metadata } from 'next';
 import { PRODUCTS } from '@/data/products';
 import { CatalogExplorer } from '@/components/catalog/CatalogExplorer';
-import { Cenlaro500 } from '@/components/catalog/Cenlaro500';
-import cenlaro500 from '@/data/cenlaro500.json';
+import { brandedFirst, getBrandedCoffee } from '@/data/brandedCoffee';
 import { QuoteForm } from '@/components/forms/QuoteForm';
 import { getDictionary } from '@/dictionaries/getDictionary';
 import { Locale } from '@/dictionaries/types';
@@ -43,20 +42,24 @@ export default async function LocalizedCoffeeCatalogPage({ params }: PageProps) 
   const validLang: Locale = (lang === 'en' || lang === 'vi' || lang === 'ru') ? (lang as Locale) : 'ru';
   const dict = getDictionary(validLang);
 
+  const products = brandedFirst(PRODUCTS);
+
   // JSON-LD ItemList Schema
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: dict.catalog.title,
     description: dict.catalog.subtitle,
-    itemListElement: PRODUCTS.map((prod, index) => {
+    itemListElement: products.map((prod, index) => {
       const trans = getProductTranslation(prod.slug, validLang);
+      const branded = getBrandedCoffee(prod.slug, validLang);
+      const name = trans?.name || prod.name;
       return {
         '@type': 'ListItem',
         position: index + 1,
         item: {
           '@type': 'Product',
-          name: trans?.name || prod.name,
+          name: branded ? `${branded.line} — ${name}` : name,
           description: trans?.shortDescription || prod.shortDescription,
           category: trans?.category || prod.category,
           brand: {
@@ -117,13 +120,10 @@ export default async function LocalizedCoffeeCatalogPage({ params }: PageProps) 
           </div>
         </section>
 
-        {/* Branded 500 g range */}
-        <Cenlaro500 lang={validLang} data={cenlaro500[validLang]} />
-
         {/* Catalog Main Explorer with Sidebar & Filters */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <CatalogExplorer
-            initialProducts={PRODUCTS}
+            initialProducts={products}
             lang={validLang}
             dict={dict.catalog}
           />

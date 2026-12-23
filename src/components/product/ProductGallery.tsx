@@ -10,6 +10,8 @@ interface ProductGalleryProps {
   images: string[];
   ratio?: string;
   roast?: string;
+  /** Square main photo: shows a whole pack without cropping */
+  square?: boolean;
 }
 
 export const ProductGallery: React.FC<ProductGalleryProps> = ({
@@ -18,6 +20,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   images,
   ratio,
   roast,
+  square = false,
 }) => {
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -39,7 +42,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   return (
     <div className="space-y-3">
       {/* Main High-Resolution Image */}
-      <div className="relative w-full h-80 sm:h-96 lg:h-[420px] overflow-hidden bg-[#180F0B] shadow-lg rounded-sm border border-[#3A2418]/15">
+      <div className={`relative w-full ${square ? 'aspect-square' : 'h-80 sm:h-96 lg:h-[420px]'} overflow-hidden bg-[#180F0B] shadow-lg rounded-sm border border-[#3A2418]/15`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={resolvedActive}

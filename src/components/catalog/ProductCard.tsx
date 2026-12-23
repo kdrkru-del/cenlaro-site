@@ -5,6 +5,7 @@ import { RoastIndicator } from '@/components/product/RoastIndicator';
 import { CoffeePlaceholder } from '@/components/product/CoffeePlaceholder';
 import { Dictionary, Locale } from '@/dictionaries/types';
 import { getProductTranslation } from '@/data/productTranslations';
+import { getBrandedCoffee } from '@/data/brandedCoffee';
 
 interface ProductCardProps {
   product: Product;
@@ -29,6 +30,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const trans = getProductTranslation(product.slug, lang);
   const displayName = trans?.name || product.name;
+  const branded = getBrandedCoffee(product.slug, lang);
   // All lots are Vietnamese: always show the localized country name, never the raw English data value
   const displayOrigin = trans?.origin || (lang === 'ru' ? 'Вьетнам' : lang === 'vi' ? 'Việt Nam' : 'Vietnam');
   const displayCategory = trans?.category || CATEGORY_LABELS[lang][product.category] || product.category;
@@ -46,10 +48,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
       <div className="relative aspect-square w-full overflow-hidden bg-[#180F0B]">
         <Link href={detailHref} className="block w-full h-full" tabIndex={-1}>
           <CoffeePlaceholder
-            name={product.shortName}
+            name={branded ? `CENLARO ${branded.line} — ${displayName}` : product.shortName}
             category={product.category}
             roast={product.roast !== 'Unroasted' ? product.roast : undefined}
-            image={product.images?.[0]}
+            image={branded?.image ?? product.images?.[0]}
             className="w-full h-full"
           />
         </Link>
@@ -73,9 +75,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Short, Clean Main Title with fixed min-height for uniform alignment */}
         <h3 className="font-serif text-base sm:text-lg text-[#20150F] font-medium leading-snug group-hover:text-[#98733C] transition-colors duration-200 min-h-[2.8rem] flex items-center">
-          <Link href={detailHref} className="line-clamp-2">
-            {displayName}
-          </Link>
+          {branded ? (
+            <Link href={detailHref} className="block">
+              <span className="block text-xl sm:text-2xl leading-tight">{branded.line}</span>
+              <span className="mt-1 block font-sans text-[11px] font-medium leading-snug text-stone-500">{displayName}</span>
+            </Link>
+          ) : (
+            <Link href={detailHref} className="line-clamp-2">
+              {displayName}
+            </Link>
+          )}
         </h3>
 
         {/* Subtle Characteristic Badge or Ratio */}
