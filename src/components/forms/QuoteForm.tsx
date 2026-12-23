@@ -2,17 +2,26 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Send, CheckCircle, AlertCircle, Loader2, Phone, User } from 'lucide-react';
-import { Dictionary, Locale } from '@/dictionaries/types';
+import { Send, CheckCircle, AlertCircle, Loader2, Phone, User, MapPin } from 'lucide-react';
+import { Dictionary, Locale, LandingDictionary } from '@/dictionaries/types';
+import { MARKETS, getActiveMarket } from '@/data/markets';
+import { useActiveMarket } from '@/components/market/MarketSwitcher';
 
 interface QuoteFormProps {
   initialProductSlug?: string;
   initialProductName?: string;
   title?: string;
+  /** Overrides `title` with rich content, e.g. per-market variants marked with data-m */
+  titleNode?: React.ReactNode;
   subtitle?: string;
   dict?: Dictionary['quoteForm'];
   lang?: Locale;
+  /** Homepage variant: adds "who you are", volume and city, with labels per market */
+  extended?: LandingDictionary['form'];
 }
+
+const chipClass =
+  'px-3.5 py-2 text-xs border cursor-pointer transition-colors select-none peer-checked:bg-[#C7A05A] peer-checked:text-[#20150F] peer-checked:border-[#C7A05A] border-[#3A2418] text-stone-300 hover:border-[#C7A05A]/60';
 
 const defaultDict: Dictionary['quoteForm'] = {
   title: 'Запросить коммерческий расчет',
@@ -36,12 +45,15 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   initialProductSlug = '',
   initialProductName = '',
   title,
+  titleNode,
   subtitle,
   dict = defaultDict,
   lang = 'ru',
+  extended,
 }) => {
   const formTitle = title || dict.title;
   const formSubtitle = subtitle || dict.subtitle;
+  const market = useActiveMarket();
 
   const defaultProduct = initialProductName || (initialProductSlug ? `Lot: ${initialProductSlug}` : dict.generalInquiry);
 
@@ -49,6 +61,12 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
     name: '',
     phone: '',
     product: defaultProduct,
+  });
+  const [details, setDetails] = useState({
+    customerType: extended?.types[0] ?? '',
+    volumeVn: extended?.volumes.vn[0] ?? '',
+    volumeExport: extended?.volumes.export[0] ?? '',
+    city: '',
   });
 
   const [consent, setConsent] = useState(false);
@@ -65,11 +83,26 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
 
     if (!consent) {
       setStatus('error');
-      setResponseMsg(lang === 'ru' ? 'Необходимо подтвердить согласие на обработку персональных данных.' : 'Consent to personal data processing is required.');
+      setResponseMsg(
+        lang === 'ru'
+          ? 'Необходимо подтвердить согласие на обработку персональных данных.'
+          : lang === 'vi'
+            ? 'Vui lòng đồng ý với việc xử lý dữ liệu cá nhân.'
+            : 'Consent to personal data processing is required.',
+      );
       return;
     }
 
     setStatus('loading');
+
+    // Market + homepage details travel with every lead so the desk knows who is asking
+    const activeMarket = getActiveMarket();
+    const extra: Record<string, string> = { market: activeMarket.toUpperCase() };
+    if (extended) {
+      extra.customerType = details.customerType;
+      extra.volume = activeMarket === 'vn' ? details.volumeVn : details.volumeExport;
+      if (details.city.trim()) extra.city = details.city.trim();
+    }
 
     // 1. Первичная фиксация в базе данных РФ (если настроен внешний шлюз)
     const gwUrl = (process.env.NEXT_PUBLIC_LEAD_GATEWAY_URL && !process.env.NEXT_PUBLIC_LEAD_GATEWAY_URL.includes('localhost')) ? process.env.NEXT_PUBLIC_LEAD_GATEWAY_URL : '';
@@ -80,7 +113,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         const gwRes = await fetch(gwUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ ...formData, language: lang.toUpperCase(), timestamp: new Date().toISOString() }),
+          body: JSON.stringify({ ...formData, ...extra, language: lang.toUpperCase(), timestamp: new Date().toISOString() }),
           signal: gwCtrl.signal
         });
         clearTimeout(gwTimer);
@@ -103,8 +136,9 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
         name: formData.name,
         phone: formData.phone,
         product: formData.product,
+        ...extra,
         language: lang.toUpperCase(),
-        _subject: `CENLARO Quote Request [${lang.toUpperCase()}]: ${formData.name} (${formData.phone}) - ${formData.product}`,
+        _subject: `CENLARO Quote Request [${lang.toUpperCase()} / ${extra.market}]: ${formData.name} (${formData.phone}) - ${formData.product}${extra.volume ? ` - ${extra.volume}` : ''}`,
         _template: 'table',
         _captcha: 'false',
       };
@@ -127,7 +161,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
           await fetch('/api/quote', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...formData, lang }),
+            body: JSON.stringify({ ...formData, ...extra, lang }),
           });
         } catch {
           // Ignore static fallback error
@@ -153,7 +187,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
       <div className="relative z-10 max-w-xl mx-auto">
         <div className="text-center mb-8">
           <h2 className="font-serif text-2xl sm:text-4xl font-light text-white mb-3">
-            {formTitle}
+            {titleNode ?? formTitle}
           </h2>
           <p className="text-xs sm:text-sm text-stone-300 font-light max-w-md mx-auto leading-relaxed">
             {formSubtitle}
@@ -215,7 +249,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
             {/* Field 2: Phone */}
             <div>
               <label className="block text-[11px] uppercase tracking-widest text-stone-300 mb-2 font-medium">
-                {dict.phoneLabel}
+                {extended
+                  ? MARKETS.map((m) => (
+                      <span key={m} data-m={m}>
+                        {extended.contactLabel[m]}
+                      </span>
+                    ))
+                  : dict.phoneLabel}
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C7A05A]">
@@ -226,11 +266,95 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                   required
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  placeholder={dict.phonePlaceholder}
+                  placeholder={extended && market ? extended.contactPlaceholder[market] : dict.phonePlaceholder}
                   className="ym-disable-keys w-full bg-[#180F0B] border border-[#3A2418] focus:border-[#C7A05A] pl-10 pr-4 py-3 text-sm text-white placeholder:text-stone-600 outline-none transition-colors"
                 />
               </div>
             </div>
+
+            {extended && (
+              <>
+                {/* Who you are */}
+                <fieldset>
+                  <legend className="block text-[11px] uppercase tracking-widest text-stone-300 mb-2 font-medium">
+                    {extended.typeLabel}
+                  </legend>
+                  <div className="flex flex-wrap gap-2">
+                    {extended.types.map((t) => (
+                      <label key={t} className="relative">
+                        <input
+                          type="radio"
+                          name="customerType"
+                          className="peer sr-only"
+                          checked={details.customerType === t}
+                          onChange={() => setDetails({ ...details, customerType: t })}
+                        />
+                        <span className={`${chipClass} inline-block peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#C7A05A]`}>{t}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                {/* Volume: Vietnam has café-sized steps, export markets have lot sizes */}
+                <fieldset>
+                  <legend className="block text-[11px] uppercase tracking-widest text-stone-300 mb-2 font-medium">
+                    {extended.volumeLabel}
+                  </legend>
+                  <div data-m="vn" className="flex flex-wrap gap-2">
+                    {extended.volumes.vn.map((v) => (
+                      <label key={v} className="relative">
+                        <input
+                          type="radio"
+                          name="volumeVn"
+                          className="peer sr-only"
+                          checked={details.volumeVn === v}
+                          onChange={() => setDetails({ ...details, volumeVn: v })}
+                        />
+                        <span className={`${chipClass} inline-block peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#C7A05A]`}>{v}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <div data-m="cis intl" className="flex flex-wrap gap-2">
+                    {extended.volumes.export.map((v) => (
+                      <label key={v} className="relative">
+                        <input
+                          type="radio"
+                          name="volumeExport"
+                          className="peer sr-only"
+                          checked={details.volumeExport === v}
+                          onChange={() => setDetails({ ...details, volumeExport: v })}
+                        />
+                        <span className={`${chipClass} inline-block peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#C7A05A]`}>{v}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                {/* City / destination */}
+                <div>
+                  <label htmlFor="quote-city" className="block text-[11px] uppercase tracking-widest text-stone-300 mb-2 font-medium">
+                    {MARKETS.map((m) => (
+                      <span key={m} data-m={m}>
+                        {extended.cityLabel[m]}
+                      </span>
+                    ))}
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#C7A05A]">
+                      <MapPin className="w-4 h-4" />
+                    </div>
+                    <input
+                      id="quote-city"
+                      type="text"
+                      value={details.city}
+                      onChange={(e) => setDetails({ ...details, city: e.target.value })}
+                      placeholder={market ? extended.cityPlaceholder[market] : ''}
+                      className="ym-disable-keys w-full bg-[#180F0B] border border-[#3A2418] focus:border-[#C7A05A] pl-10 pr-4 py-3 text-sm text-white placeholder:text-stone-600 outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
 
                         {/* Mandatory Consent Checkbox */}
             <div className="flex items-start gap-3 text-left pt-1">
@@ -250,6 +374,13 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                       Политикой конфиденциальности
                     </Link>{' '}
                     ознакомлен.
+                  </>
+                ) : lang === 'vi' ? (
+                  <>
+                    Tôi đồng ý cho <span className="text-[#C7A05A]">VIET BRIDGE TRADING IMPORT EXPORT CO. LTD</span> xử lý dữ liệu cá nhân theo{' '}
+                    <Link href={`/${lang}/privacy`} target="_blank" className="text-[#C7A05A] underline hover:text-white">
+                      Chính sách bảo mật
+                    </Link>.
                   </>
                 ) : (
                   <>

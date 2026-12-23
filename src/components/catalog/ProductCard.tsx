@@ -12,6 +12,12 @@ interface ProductCardProps {
   dict?: Dictionary['catalog'];
 }
 
+const CATEGORY_LABELS: Record<Locale, Record<string, string>> = {
+  ru: { 'Green Coffee': 'Зелёный кофе', 'Roasted Coffee': 'Жареный кофе', 'Signature Blends': 'Фирменные бленды', 'Ground Coffee': 'Молотый кофе' },
+  en: { 'Green Coffee': 'Green Coffee', 'Roasted Coffee': 'Roasted Coffee', 'Signature Blends': 'Signature Blends', 'Ground Coffee': 'Ground Coffee' },
+  vi: { 'Green Coffee': 'Cà phê nhân xanh', 'Roasted Coffee': 'Cà phê rang', 'Signature Blends': 'Dòng Blend đặc trưng', 'Ground Coffee': 'Cà phê xay sẵn' },
+};
+
 export const ProductCard: React.FC<ProductCardProps> = ({
   product,
   lang = 'ru',
@@ -23,8 +29,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   const trans = getProductTranslation(product.slug, lang);
   const displayName = trans?.name || product.name;
-  const displayOrigin = trans?.origin || product.origin || (lang === 'ru' ? 'Вьетнам' : lang === 'vi' ? 'Việt Nam' : 'Vietnam');
-  const displayCategory = trans?.category || product.category;
+  // All lots are Vietnamese: always show the localized country name, never the raw English data value
+  const displayOrigin = trans?.origin || (lang === 'ru' ? 'Вьетнам' : lang === 'vi' ? 'Việt Nam' : 'Vietnam');
+  const displayCategory = trans?.category || CATEGORY_LABELS[lang][product.category] || product.category;
   const displayNotes = trans?.flavorNotes || product.flavorNotes;
 
   const viewDetailsText = dict?.viewDetails || (lang === 'ru' ? 'Подробнее' : lang === 'vi' ? 'Xem chi tiết' : 'View Details');

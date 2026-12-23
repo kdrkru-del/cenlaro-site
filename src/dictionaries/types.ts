@@ -1,7 +1,114 @@
+import type { Market } from '@/data/markets';
+
 export type Locale = 'ru' | 'en' | 'vi';
+
+/** Text that differs per market (Vietnam / CIS / rest of the world). */
+export type PerMarket<T = string> = Record<Market, T>;
+
+export interface LandingDictionary {
+  hero: PerMarket<{
+    eyebrow: string;
+    titleBefore: string;
+    titleAccent: string;
+    titleAfter: string;
+    sub: string;
+    primaryCta: string;
+    secondaryCta: string;
+    /** Shown when no price is configured in src/data/markets.ts */
+    facts: { value: string; label: string }[];
+    /** Replaces facts[0] when a price is configured: `${pricePrefix} ${price} ${priceSuffix}` */
+    pricePrefix: string;
+    priceSuffix: string;
+    priceLabel: string;
+  }>;
+  segments: {
+    eyebrow: string;
+    title: string;
+    lead: string;
+    items: { icon: 'cafe' | 'roaster' | 'oem'; title: string; desc: string; meta: PerMarket; link: string; href: string }[];
+  };
+  offer: PerMarket<{
+    eyebrow: string;
+    title: string;
+    desc: string;
+    bullets: string[];
+    /** Big highlighted value, e.g. "Free". Empty = use the sample kit price from config (or hide). */
+    highlight: string;
+    highlightNote: string;
+    cta: string;
+  }> & { kit: string[] };
+  prices: {
+    eyebrow: string;
+    title: string;
+    lead: PerMarket;
+    from: string;
+    perKg: string;
+    onRequest: string;
+    quoteBtn: string;
+    note: string;
+    noteLink: string;
+    rows: Record<string, { name: string; meta: string }>;
+  };
+  geo: {
+    eyebrow: string;
+    title: string;
+    lead: PerMarket;
+    slogan: string;
+    vnTitle: string;
+    vnPlaces: string[];
+    exportTitle: string;
+    exportPlaces: string[];
+    stats: { value: string; label: string }[];
+    map: {
+      hanoi: string; danang: string; dalatNhaTrang: string; hcmc: string; phuquoc: string; port: string;
+      spb: string; novorossiysk: string; vladivostok: string; world: string; ariaLabel: string;
+    };
+  };
+  steps: {
+    eyebrow: string;
+    title: PerMarket;
+    items: PerMarket<{ title: string; desc: string }[]>;
+  };
+  faq: {
+    eyebrow: string;
+    title: string;
+    lead: PerMarket;
+    items: { q: string; a: PerMarket }[];
+  };
+  form: {
+    eyebrow: string;
+    title: PerMarket;
+    lead: string;
+    typeLabel: string;
+    types: string[];
+    volumeLabel: string;
+    volumes: { vn: string[]; export: string[] };
+    cityLabel: PerMarket;
+    cityPlaceholder: PerMarket;
+    contactLabel: PerMarket;
+    contactPlaceholder: PerMarket;
+    orWrite: string;
+  };
+}
 
 export interface Dictionary {
   locale: Locale;
+  market: {
+    menuTitle: string;
+    options: PerMarket<{ name: string; short: string; hint: string }>;
+  };
+  contact: {
+    zalo: string;
+    whatsapp: string;
+    telegram: string;
+    call: string;
+    email: string;
+    writeZalo: string;
+    writeWhatsapp: string;
+    writeTelegram: string;
+    callUs: string;
+  };
+  landing: LandingDictionary;
   nav: {
     catalogue: string;
     greenCoffee: string;

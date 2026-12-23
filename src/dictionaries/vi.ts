@@ -1,7 +1,9 @@
 import { Dictionary } from './types';
+import { viLanding } from './landing/vi';
 
 export const vi: Dictionary = {
   locale: 'vi',
+  ...viLanding,
   nav: {
     catalogue: 'Danh mục',
     greenCoffee: 'Cà phê nhân xanh',

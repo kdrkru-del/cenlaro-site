@@ -42,6 +42,34 @@ body {
   font-family: var(--font-serif), Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
+/* ===== Markets: every market variant is server-rendered; only the active one is shown =====
+   <html data-market="vn|cis|intl"> is set before paint by MARKET_BOOT_SCRIPT (src/data/markets.ts).
+   Mark market-specific nodes with data-m="vn" / data-m="cis intl" etc. */
+html[data-market='vn'] [data-m]:not([data-m~='vn']),
+html[data-market='cis'] [data-m]:not([data-m~='cis']),
+html[data-market='intl'] [data-m]:not([data-m~='intl']) {
+  display: none !important;
+}
+
+/* Export routes on the geography map: dim what is irrelevant for the active market */
+.geo-map g { transition: opacity 0.4s; }
+html[data-market='vn'] .geo-map .routes,
+html[data-market='vn'] .geo-map .dests { opacity: 0.18; }
+html[data-market='cis'] .geo-map .r-intl,
+html[data-market='cis'] .geo-map .d-intl { opacity: 0.18; }
+html[data-market='intl'] .geo-map .r-cis,
+html[data-market='intl'] .geo-map .d-cis { opacity: 0.35; }
+.geo-map .route { fill: none; stroke: #C7A05A; stroke-width: 1.5; stroke-dasharray: 5 6; animation: cenlaro-flow 1.6s linear infinite; }
+.geo-map .pulse { fill: none; stroke: #C7A05A; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: cenlaro-pulse 2.4s ease-out infinite; }
+html:not([data-market='vn']) .geo-map .pulse { animation: none; opacity: 0; }
+@keyframes cenlaro-flow { to { stroke-dashoffset: -22; } }
+@keyframes cenlaro-pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .geo-map .route, .geo-map .pulse { animation: none; }
+}
+
+html { scroll-padding-top: 5rem; }
+
 /* Luxury Editorial Custom Utilities */
 .editorial-badge {
   font-size: 0.65rem;

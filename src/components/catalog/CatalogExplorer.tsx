@@ -312,7 +312,7 @@ export const CatalogExplorer: React.FC<CatalogExplorerProps> = ({
             </div>
 
             <span className="text-stone-500 font-serif">
-              {filteredProducts.length} {lang === 'ru' ? 'лотов найдено' : lang === 'vi' ? 'sản phẩm' : 'Products Found'}
+              {lang === 'ru' ? `Найдено позиций: ${filteredProducts.length}` : lang === 'vi' ? `${filteredProducts.length} sản phẩm` : `${filteredProducts.length} Products Found`}
             </span>
           </div>
 

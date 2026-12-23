@@ -1,7 +1,9 @@
 import { Dictionary } from './types';
+import { enLanding } from './landing/en';
 
 export const en: Dictionary = {
   locale: 'en',
+  ...enLanding,
   nav: {
     catalogue: 'Catalogue',
     greenCoffee: 'Green Coffee',

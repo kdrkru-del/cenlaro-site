@@ -15,6 +15,12 @@ interface ProductPageProps {
   params: Promise<{ lang: string; slug: string }>;
 }
 
+const GRIND_LABELS: Record<Locale, Record<string, string>> = {
+  ru: { Fine: 'мелкий помол', Medium: 'средний помол' },
+  en: { Fine: 'fine grind', Medium: 'medium grind' },
+  vi: { Fine: 'xay mịn', Medium: 'xay vừa' },
+};
+
 export async function generateStaticParams() {
   const locales = ['ru', 'en', 'vi'];
   const params: { lang: string; slug: string }[] = [];
@@ -142,7 +148,7 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                 />
 
                 <div className="mt-4 flex items-center justify-between text-[11px] text-stone-500 px-1 font-mono">
-                  <span>LOT REF: #{product.id.slice(0, 14).toUpperCase()}</span>
+                  <span>LOT REF: #{product.id.replace(/^cenlaro-/, '').toUpperCase()}</span>
                   <span>ORIGIN: {displayOrigin.toUpperCase()}</span>
                 </div>
               </div>
@@ -313,7 +319,12 @@ export default async function LocalizedProductDetailPage({ params }: ProductPage
                 )}
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.format}</span>
-                  <span className="font-medium text-[#20150F] text-right">{product.format} {product.grind ? `(${product.grind})` : ''}</span>
+                  <span className="font-medium text-[#20150F] text-right">
+                    {dict.catalog.formats[product.format] || product.format}
+                    {product.grind && product.grind !== product.format && product.grind !== 'Green'
+                      ? ` · ${GRIND_LABELS[validLang][product.grind] || product.grind}`
+                      : ''}
+                  </span>
                 </div>
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <span className="text-stone-500">{dict.productDetail.moq}</span>

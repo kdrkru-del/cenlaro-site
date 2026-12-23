@@ -1,7 +1,9 @@
 import { Dictionary } from './types';
+import { ruLanding } from './landing/ru';
 
 export const ru: Dictionary = {
   locale: 'ru',
+  ...ruLanding,
   nav: {
     catalogue: 'Каталог',
     greenCoffee: 'Зеленый кофе',

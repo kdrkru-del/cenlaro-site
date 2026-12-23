@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Globe } from 'lucide-react';
 import { CenlaroLogo } from '@/components/ui/CenlaroLogo';
+import { MarketSwitcher } from '@/components/market/MarketSwitcher';
 import { Dictionary, Locale } from '@/dictionaries/types';
 
 interface HeaderProps {
   lang?: Locale;
   dict?: Dictionary['nav'];
+  marketDict?: Dictionary['market'];
 }
 
 const defaultNav: Dictionary['nav'] = {
@@ -37,6 +39,7 @@ const LANGUAGES: { code: Locale; label: string }[] = [
 export const Header: React.FC<HeaderProps> = ({
   lang = 'ru',
   dict = defaultNav,
+  marketDict,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname() || `/${lang}`;
@@ -61,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-7 text-[10.5px] xl:text-[11px] tracking-[0.14em] xl:tracking-[0.2em] uppercase font-medium whitespace-nowrap">
+        <nav className="hidden xl:flex items-center gap-4 2xl:gap-7 text-[11px] tracking-[0.12em] 2xl:tracking-[0.2em] uppercase font-medium whitespace-nowrap">
           <Link
             href={`/${lang}/coffee`}
             className="text-stone-300 hover:text-[#C7A05A] transition-colors py-1"
@@ -95,7 +98,10 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Right side controls: Language switcher & CTA */}
-        <div className="hidden lg:flex items-center gap-3 xl:gap-5 whitespace-nowrap flex-shrink-0">
+        <div className="hidden xl:flex items-center gap-3 2xl:gap-5 whitespace-nowrap flex-shrink-0">
+          {/* Market switcher: Vietnam / CIS / Export (independent from language) */}
+          {marketDict && <MarketSwitcher dict={marketDict} labelClassName="hidden 2xl:inline" />}
+
           {/* Language Switcher with URL-based routing (RU / EN / VI) */}
           <div className="flex items-center gap-1.5 text-[10px] tracking-wider border border-[#3A2418] px-2 py-1 bg-[#180F0B]">
             <Globe className="w-3 h-3 text-[#C7A05A]" />
@@ -126,13 +132,18 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Mobile menu trigger */}
-        <div className="flex lg:hidden items-center gap-3">
-          <Link
-            href={`/${lang}/coffee#quote-section`}
-            className="px-3 py-1.5 bg-[#C7A05A] text-[#20150F] text-[10px] tracking-widest uppercase font-semibold"
-          >
-            {dict.mobileQuote}
-          </Link>
+        <div className="flex xl:hidden items-center gap-3">
+          {/* The quote CTA lives in the sticky bottom bar on mobile; the header shows the market instead */}
+          {marketDict ? (
+            <MarketSwitcher dict={marketDict} labelClassName="hidden sm:inline" />
+          ) : (
+            <Link
+              href={`/${lang}/coffee#quote-section`}
+              className="px-3 py-1.5 bg-[#C7A05A] text-[#20150F] text-[10px] tracking-widest uppercase font-semibold"
+            >
+              {dict.mobileQuote}
+            </Link>
+          )}
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="p-2 text-stone-300 hover:text-white focus:outline-none"
@@ -145,7 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mobile Drawer Navigation */}
       {isOpen && (
-        <div className="lg:hidden bg-[#20150F] border-b border-[#3A2418] px-6 py-6 space-y-4">
+        <div className="xl:hidden bg-[#20150F] border-b border-[#3A2418] px-6 py-6 space-y-4">
           <nav className="flex flex-col space-y-3 text-xs tracking-widest uppercase">
             <Link
               href={`/${lang}/coffee`}

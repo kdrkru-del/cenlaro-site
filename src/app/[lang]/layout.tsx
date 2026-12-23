@@ -32,10 +32,10 @@ export default async function LangLayout({
           __html: `document.documentElement.lang="${validLang}";`,
         }}
       />
-      <Header lang={validLang} dict={dict.nav} />
+      <Header lang={validLang} dict={dict.nav} marketDict={dict.market} />
       <main className="flex-1">{children}</main>
       <Footer lang={validLang} dict={dict.footer} />
-      <MobileStickyCta lang={validLang} dict={dict.nav} />
+      <MobileStickyCta lang={validLang} dict={dict.nav} contactDict={dict.contact} />
       <CookieBanner lang={validLang} />
     </>
   );

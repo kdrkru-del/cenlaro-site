@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Playfair_Display, Inter } from 'next/font/google';
 import './globals.css';
+import { MARKET_BOOT_SCRIPT } from '@/data/markets';
 
 const playfair = Playfair_Display({
   variable: '--font-serif',
@@ -52,7 +53,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ru" className={`${playfair.variable} ${inter.variable} antialiased`}>
+    // data-market is corrected by MARKET_BOOT_SCRIPT before the first paint, hence suppressHydrationWarning
+    <html
+      lang="ru"
+      data-market="cis"
+      className={`${playfair.variable} ${inter.variable} antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MARKET_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#20150F]">
         {children}
       </body>

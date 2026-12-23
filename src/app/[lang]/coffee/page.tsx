@@ -1,6 +1,8 @@
 import { Metadata } from 'next';
 import { PRODUCTS } from '@/data/products';
 import { CatalogExplorer } from '@/components/catalog/CatalogExplorer';
+import { Cenlaro500 } from '@/components/catalog/Cenlaro500';
+import cenlaro500 from '@/data/cenlaro500.json';
 import { QuoteForm } from '@/components/forms/QuoteForm';
 import { getDictionary } from '@/dictionaries/getDictionary';
 import { Locale } from '@/dictionaries/types';
@@ -114,6 +116,9 @@ export default async function LocalizedCoffeeCatalogPage({ params }: PageProps) 
             </div>
           </div>
         </section>
+
+        {/* Branded 500 g range */}
+        <Cenlaro500 lang={validLang} data={cenlaro500[validLang]} />
 
         {/* Catalog Main Explorer with Sidebar & Filters */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
