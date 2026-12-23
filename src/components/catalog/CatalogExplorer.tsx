@@ -109,7 +109,7 @@ export const CatalogExplorer: React.FC<CatalogExplorerProps> = ({
   const getRoastLabel = (r: string) => dict?.roasts?.[r] || r;
   const getOriginLabel = (o: string) => dict?.origins?.[o] || o;
 
-  const filterHeading = dict?.filterType ? 'Фильтры' : 'Filter Selection';
+  const filterHeading = lang === 'ru' ? 'Фильтры' : lang === 'vi' ? 'Bộ lọc' : 'Filters';
   const resetText = dict?.resetFilters || 'Reset';
   const filterTypeHeader = dict?.filterType || 'Coffee Type';
   const filterFormatHeader = dict?.filterFormat || 'Format';
