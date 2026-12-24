@@ -3,6 +3,9 @@ import type { Dictionary } from '../types';
 export const viLanding: Pick<Dictionary, 'market' | 'contact' | 'landing'> = {
   market: {
     menuTitle: 'Khu vực giao hàng',
+    lead: 'Chọn nơi bạn cần nhận cà phê: chúng tôi sẽ hiển thị điều kiện, mẫu thử và liên hệ phù hợp.',
+    selected: 'Đã chọn',
+    choose: 'Chọn',
     options: {
       vn: { name: 'Việt Nam', short: 'Việt Nam', hint: 'Giá bằng ₫, giao 1–2 ngày, hóa đơn VAT' },
       cis: { name: 'Nga & SNG', short: 'SNG', hint: 'Giá bằng $, hàng không và đường biển, chứng từ nhập khẩu' },

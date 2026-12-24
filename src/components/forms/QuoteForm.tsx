@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Send, CheckCircle, AlertCircle, Loader2, Phone, User, MapPin } from 'lucide-react';
 import { Dictionary, Locale, LandingDictionary } from '@/dictionaries/types';
-import { MARKETS, getActiveMarket } from '@/data/markets';
-import { useActiveMarket } from '@/components/market/MarketSwitcher';
+import { MARKETS, getActiveMarket, setActiveMarket } from '@/data/markets';
+import { useActiveMarket } from '@/components/market/MarketPicker';
 
 interface QuoteFormProps {
   initialProductSlug?: string;
@@ -18,6 +18,8 @@ interface QuoteFormProps {
   lang?: Locale;
   /** Homepage variant: adds "who you are", volume and city, with labels per market */
   extended?: LandingDictionary['form'];
+  /** Adds the destination choice to the extended form */
+  marketDict?: Dictionary['market'];
 }
 
 const chipClass =
@@ -50,6 +52,7 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
   dict = defaultDict,
   lang = 'ru',
   extended,
+  marketDict,
 }) => {
   const formTitle = title || dict.title;
   const formSubtitle = subtitle || dict.subtitle;
@@ -224,6 +227,29 @@ export const QuoteForm: React.FC<QuoteFormProps> = ({
                 <span className="text-[10px] uppercase tracking-wider text-[#C7A05A] font-medium">{dict.productLabel}:</span>
                 <span className="font-serif font-medium text-white truncate max-w-[280px]">{initialProductName}</span>
               </div>
+            )}
+
+            {/* Destination: decides which volumes, contacts and terms apply */}
+            {extended && marketDict && (
+              <fieldset>
+                <legend className="block text-[11px] uppercase tracking-widest text-stone-300 mb-2 font-medium">
+                  {marketDict.menuTitle}
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {MARKETS.map((m) => (
+                    <label key={m} className="relative">
+                      <input
+                        type="radio"
+                        name="market"
+                        className="peer sr-only"
+                        checked={market === m}
+                        onChange={() => setActiveMarket(m)}
+                      />
+                      <span className={`${chipClass} inline-block peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#C7A05A]`}>{marketDict.options[m].name}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             )}
 
             {/* Field 1: Name */}

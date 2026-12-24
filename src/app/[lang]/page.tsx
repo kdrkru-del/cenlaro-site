@@ -8,6 +8,7 @@ import { MARKETS } from '@/data/markets';
 import { ContactLinks } from '@/components/market/ContactLinks';
 import {
   LandingHero,
+  LandingMarkets,
   LandingSegments,
   LandingOffer,
   LandingPrices,
@@ -86,7 +87,8 @@ export default async function LocalizedHomePage({ params }: PageProps) {
 
       <div className="bg-[#FAF7F2] min-h-screen">
         {/* 1–4: market-aware hero, segments, samples / café trial, open prices */}
-        <LandingHero t={dict.landing.hero} lang={validLang} contact={dict.contact} />
+        <LandingHero t={dict.landing.hero} contact={dict.contact} />
+        <LandingMarkets t={dict.market} hero={dict.landing.hero} lang={validLang} />
         <LandingSegments t={dict.landing.segments} lang={validLang} />
         <LandingOffer t={dict.landing.offer} lang={validLang} />
         <LandingPrices t={dict.landing.prices} lang={validLang} />
@@ -275,6 +277,7 @@ export default async function LocalizedHomePage({ params }: PageProps) {
             dict={dict.quoteForm}
             lang={validLang}
             extended={dict.landing.form}
+            marketDict={dict.market}
             titleNode={MARKETS.map((m) => (
               <span key={m} data-m={m}>
                 {dict.landing.form.title[m]}

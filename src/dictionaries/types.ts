@@ -95,6 +95,9 @@ export interface Dictionary {
   locale: Locale;
   market: {
     menuTitle: string;
+    lead: string;
+    selected: string;
+    choose: string;
     options: PerMarket<{ name: string; short: string; hint: string }>;
   };
   contact: {

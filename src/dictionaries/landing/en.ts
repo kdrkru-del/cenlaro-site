@@ -3,6 +3,9 @@ import type { Dictionary } from '../types';
 export const enLanding: Pick<Dictionary, 'market' | 'contact' | 'landing'> = {
   market: {
     menuTitle: 'Where we deliver',
+    lead: 'Choose where you need the coffee and we will show the terms, samples and contacts for that destination.',
+    selected: 'Selected',
+    choose: 'Choose',
     options: {
       vn: { name: 'Vietnam', short: 'Vietnam', hint: 'Prices in ₫, 1–2 day delivery, VAT invoice' },
       cis: { name: 'Russia & CIS', short: 'CIS', hint: 'Prices in $, air & sea freight, import documents' },

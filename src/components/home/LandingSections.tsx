@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Coffee, Flame, Tag } from 'lucide-react';
 import { CenlaroLogo } from '@/components/ui/CenlaroLogo';
 import { getContactLinks } from '@/components/market/ContactLinks';
+import { MarketPicker } from '@/components/market/MarketPicker';
 import { getAssetUrl } from '@/lib/basePath';
 import { MARKETS, PRICE_ROWS, SAMPLE_KIT_USD, formatPrice, lowestPrice } from '@/data/markets';
 import type { Dictionary, LandingDictionary, Locale } from '@/dictionaries/types';
@@ -21,9 +22,7 @@ const Eyebrow: React.FC<{ children: React.ReactNode; light?: boolean }> = ({ chi
 // ---------------------------------------------------------------------------
 // 1. Hero
 // ---------------------------------------------------------------------------
-export const LandingHero: React.FC<{ t: LandingDictionary['hero']; lang: Locale; contact: Dictionary['contact'] }> = ({ t, lang, contact }) => {
-  const vnPrice = lowestPrice('vn');
-  const usdPrice = lowestPrice('usd');
+export const LandingHero: React.FC<{ t: LandingDictionary['hero']; contact: Dictionary['contact'] }> = ({ t, contact }) => {
   const contacts = getContactLinks(contact, 'w-4 h-4');
 
   return (
@@ -97,31 +96,37 @@ export const LandingHero: React.FC<{ t: LandingDictionary['hero']; lang: Locale;
         })}
       </div>
 
-      <div className="relative z-10 max-w-5xl mx-auto w-full pb-14 pt-4">
-        {MARKETS.map((m) => {
-          const h = t[m];
-          const price = m === 'vn' ? vnPrice : usdPrice;
-          const facts = price !== null
-            ? [{ value: `${h.pricePrefix} ${formatPrice(price, m === 'vn' ? 'vn' : 'usd', lang)} ${h.priceSuffix}`, label: h.priceLabel }, ...h.facts.slice(1)]
-            : h.facts;
-          return (
-            <div key={m} data-m={m} className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#C7A05A]/25 text-center">
-              {facts.map((f) => (
-                <div key={f.value} className="px-2">
-                  <span className="block font-serif text-xl sm:text-2xl text-[#E2BA6C] drop-shadow-md">{f.value}</span>
-                  <span className="text-[10px] uppercase tracking-[0.18em] text-stone-200 drop-shadow">{f.label}</span>
-                </div>
-              ))}
-            </div>
-          );
-        })}
-      </div>
+      <div className="pb-6 relative z-10" />
     </section>
   );
 };
 
 // ---------------------------------------------------------------------------
-// 2. Who we work with
+// 2. Where we deliver: terms per destination, the choice adapts the rest of the page
+// ---------------------------------------------------------------------------
+export const LandingMarkets: React.FC<{ t: Dictionary['market']; hero: LandingDictionary['hero']; lang: Locale }> = ({ t, hero, lang }) => (
+  <section id="delivery" className="bg-[#F4EFE7] py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+    <div className="max-w-[76rem] mx-auto">
+      <div className="max-w-3xl mb-9">
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#20150F] font-normal tracking-tight mb-4">{t.menuTitle}</h2>
+        <p className="text-sm sm:text-base text-stone-600 font-light leading-relaxed">{t.lead}</p>
+      </div>
+      <MarketPicker
+        dict={t}
+        cards={MARKETS.map((market) => {
+          const h = hero[market];
+          const currency = market === 'vn' ? 'vn' : 'usd';
+          const price = lowestPrice(currency);
+          const first = price !== null ? [{ value: `${h.pricePrefix} ${formatPrice(price, currency, lang)} ${h.priceSuffix}`, label: h.priceLabel }] : h.facts.slice(0, 1);
+          return { market, facts: [...first, ...h.facts.slice(1)] };
+        })}
+      />
+    </div>
+  </section>
+);
+
+// ---------------------------------------------------------------------------
+// 3. Who we work with
 // ---------------------------------------------------------------------------
 const SEGMENT_ICONS = { cafe: Coffee, roaster: Flame, oem: Tag } as const;
 
@@ -174,7 +179,7 @@ const KIT_IMAGES = [
 
 export const LandingOffer: React.FC<{ t: LandingDictionary['offer']; lang: Locale }> = ({ t, lang }) => (
   <section id="samples" className="bg-[#20150F] text-[#F4EFE7] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-y border-[#3A2418]">
-    <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+    <div className="max-w-[76rem] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
       <div>
         {MARKETS.map((m) => {
           const o = t[m];
@@ -235,7 +240,7 @@ export const LandingPrices: React.FC<{ t: LandingDictionary['prices']; lang: Loc
   if (PRICE_ROWS.every((r) => r.vn === null && r.usd === null)) return null;
   return (
   <section id="prices" className="bg-[#F4EFE7] py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
-    <div className="max-w-7xl mx-auto">
+    <div className="max-w-[76rem] mx-auto">
       <div className="max-w-3xl mb-10">
         <Eyebrow>{t.eyebrow}</Eyebrow>
         <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#20150F] font-normal tracking-tight mb-4">{t.title}</h2>
@@ -317,7 +322,7 @@ const Dest: React.FC<{ x: number; y: number; label: string; lx: number; ly: numb
 
 export const LandingGeo: React.FC<{ t: LandingDictionary['geo'] }> = ({ t }) => (
   <section id="map" className="bg-[#20150F] text-[#F4EFE7] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
-    <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.25fr] gap-12 items-center">
+    <div className="max-w-[76rem] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.25fr] gap-12 items-center">
       <div>
         <Eyebrow light>{t.eyebrow}</Eyebrow>
         <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-light text-white mb-5 leading-tight">{t.title}</h2>
@@ -388,7 +393,7 @@ export const LandingGeo: React.FC<{ t: LandingDictionary['geo'] }> = ({ t }) => 
       </svg>
     </div>
 
-    <div className="max-w-7xl mx-auto mt-14 grid grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="max-w-[76rem] mx-auto mt-14 grid grid-cols-2 lg:grid-cols-4 gap-6">
       {t.stats.map((s) => (
         <div key={s.label} className="border-l-2 border-[#C7A05A] pl-4">
           <span className="block font-serif text-3xl text-white">{s.value}</span>
@@ -437,7 +442,7 @@ export const LandingSteps: React.FC<{ t: LandingDictionary['steps'] }> = ({ t })
 // ---------------------------------------------------------------------------
 export const LandingFaq: React.FC<{ t: LandingDictionary['faq']; contact: Dictionary['contact'] }> = ({ t, contact }) => (
   <section id="faq" className="bg-[#F4EFE7] py-16 sm:py-24 px-4 sm:px-6 lg:px-8">
-    <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-12">
+    <div className="max-w-[76rem] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-12">
       <div>
         <Eyebrow>{t.eyebrow}</Eyebrow>
         <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-[#20150F] font-normal tracking-tight mb-4">{t.title}</h2>

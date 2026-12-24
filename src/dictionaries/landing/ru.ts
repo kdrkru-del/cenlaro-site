@@ -3,6 +3,9 @@ import type { Dictionary } from '../types';
 export const ruLanding: Pick<Dictionary, 'market' | 'contact' | 'landing'> = {
   market: {
     menuTitle: 'Куда поставляем',
+    lead: 'Выберите, куда вам нужен кофе: покажем условия, образцы и контакты для этой страны.',
+    selected: 'Выбрано',
+    choose: 'Выбрать',
     options: {
       vn: { name: 'Вьетнам', short: 'Вьетнам', hint: 'Цены в ₫, доставка 1–2 дня, счёт с НДС' },
       cis: { name: 'Россия и СНГ', short: 'СНГ', hint: 'Цены в $, авиа и море, документы для ввоза' },

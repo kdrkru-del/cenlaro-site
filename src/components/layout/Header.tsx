@@ -5,13 +5,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Globe } from 'lucide-react';
 import { CenlaroLogo } from '@/components/ui/CenlaroLogo';
-import { MarketSwitcher } from '@/components/market/MarketSwitcher';
 import { Dictionary, Locale } from '@/dictionaries/types';
 
 interface HeaderProps {
   lang?: Locale;
   dict?: Dictionary['nav'];
-  marketDict?: Dictionary['market'];
 }
 
 const defaultNav: Dictionary['nav'] = {
@@ -39,7 +37,6 @@ const LANGUAGES: { code: Locale; label: string }[] = [
 export const Header: React.FC<HeaderProps> = ({
   lang = 'ru',
   dict = defaultNav,
-  marketDict,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname() || `/${lang}`;
@@ -99,9 +96,6 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right side controls: Language switcher & CTA */}
         <div className="hidden xl:flex items-center gap-3 2xl:gap-5 whitespace-nowrap flex-shrink-0">
-          {/* Market switcher: Vietnam / CIS / Export (independent from language) */}
-          {marketDict && <MarketSwitcher dict={marketDict} labelClassName="hidden 2xl:inline" />}
-
           {/* Language Switcher with URL-based routing (RU / EN / VI) */}
           <div className="flex items-center gap-1.5 text-[10px] tracking-wider border border-[#3A2418] px-2 py-1 bg-[#180F0B]">
             <Globe className="w-3 h-3 text-[#C7A05A]" />
@@ -133,17 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Mobile menu trigger */}
         <div className="flex xl:hidden items-center gap-3">
-          {/* The quote CTA lives in the sticky bottom bar on mobile; the header shows the market instead */}
-          {marketDict ? (
-            <MarketSwitcher dict={marketDict} labelClassName="hidden sm:inline" />
-          ) : (
-            <Link
-              href={`/${lang}/coffee#quote-section`}
-              className="px-3 py-1.5 bg-[#C7A05A] text-[#20150F] text-[10px] tracking-widest uppercase font-semibold"
-            >
-              {dict.mobileQuote}
-            </Link>
-          )}
+          {/* No quote button here: it lives in the sticky bottom bar on phones and tablets */}
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="p-2 text-stone-300 hover:text-white focus:outline-none"
